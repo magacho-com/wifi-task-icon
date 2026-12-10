@@ -67,11 +67,12 @@ def migrate_legacy_files(data_dir=DATA_DIR, conf_dir=CONF_DIR):
     """
     old_csv, new_csv = data_dir / "medicoes.csv", data_dir / CSV_NAME
     if old_csv.exists() and not new_csv.exists():
-        lines = old_csv.read_text().splitlines(keepends=True)
+        with old_csv.open(newline="") as f:  # keep the CRLF that csv wrote
+            lines = f.readlines()
         if lines and lines[0].strip() == ",".join(LEGACY_FIELDS):
             lines[0] = ",".join(FIELDS) + "\r\n"
             tmp = new_csv.with_suffix(".tmp")
-            tmp.write_text("".join(lines))
+            tmp.write_text("".join(lines), newline="")
             tmp.replace(new_csv)
             old_csv.unlink()
     old_names, new_names = conf_dir / "nomes.json", conf_dir / NAMES_NAME

@@ -125,6 +125,8 @@ class TestLegacyMigration(unittest.TestCase):
             self.assertEqual(json.loads((conf / "names.json").read_text()), {"AA": "Room 3"})
             new_csv = data / "measurements.csv"
             self.assertEqual(new_csv.read_text().splitlines()[0], ",".join(FIELDS))
+            # rows are kept byte for byte, CRLF included (csv writes \r\n)
+            self.assertEqual(new_csv.read_bytes().split(b"\r\n", 1)[1], b"9999999999,AA,X,1,-50,,,5,4,3.0,\r\n")
             s = History(new_csv).summary("AA")
             self.assertEqual((s["n"], s["median"]), (1, 3.0))
 

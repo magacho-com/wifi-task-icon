@@ -1,4 +1,5 @@
 """Configuração, caminhos e histórico de medições por AP (CSV). Sem dependência de GTK."""
+
 import csv
 import json
 import os
@@ -17,15 +18,26 @@ CSV_PATH = DADOS / "medicoes.csv"
 NOMES_PATH = CONF / "nomes.json"
 CONFIG_PATH = CONF / "config.json"
 
-CAMPOS = ["ts", "bssid", "ssid", "canal", "sinal_dbm", "rx_mbit", "tx_mbit",
-          "enviados", "recebidos", "rtt_med_ms", "rtt_max_ms"]
+CAMPOS = [
+    "ts",
+    "bssid",
+    "ssid",
+    "canal",
+    "sinal_dbm",
+    "rx_mbit",
+    "tx_mbit",
+    "enviados",
+    "recebidos",
+    "rtt_med_ms",
+    "rtt_max_ms",
+]
 
 PADRAO = {
-    "ssids": [],          # vazio = acompanha a rede em que você estiver conectado
-    "intervalo": 10,      # segundos entre medições
-    "scan_a_cada": 6,     # ciclos entre scans forçados (6 x 10 s = 1 min)
-    "pings": 5,           # pings ao gateway por medição
-    "hist_dias": 7,       # quantos dias de histórico entram nas estatísticas
+    "ssids": [],  # vazio = acompanha a rede em que você estiver conectado
+    "intervalo": 10,  # segundos entre medições
+    "scan_a_cada": 6,  # ciclos entre scans forçados (6 x 10 s = 1 min)
+    "pings": 5,  # pings ao gateway por medição
+    "hist_dias": 7,  # quantos dias de histórico entram nas estatísticas
 }
 
 
@@ -76,8 +88,8 @@ class Historico:
     def _add(self, r):
         self.ssid_de[r["bssid"]] = r.get("ssid", "")
         self.por_ap[r["bssid"]].append(
-            (int(r["enviados"]), int(r["recebidos"]),
-             float(r["rtt_med_ms"]) if r["rtt_med_ms"] else None))
+            (int(r["enviados"]), int(r["recebidos"]), float(r["rtt_med_ms"]) if r["rtt_med_ms"] else None)
+        )
 
     def grava(self, r):
         self._add(r)
@@ -94,5 +106,4 @@ class Historico:
         perda = 100 * (env - rec) / env if env else 0
         mediana = statistics.median(rtts) if rtts else None
         p90 = rtts[int(0.9 * (len(rtts) - 1))] if rtts else None
-        return {"perda": perda, "mediana": mediana, "p90": p90, "n": len(amostras),
-                "cor": classifica(perda, mediana)}
+        return {"perda": perda, "mediana": mediana, "p90": p90, "n": len(amostras), "cor": classifica(perda, mediana)}

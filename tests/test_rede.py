@@ -35,7 +35,7 @@ class TestRede(unittest.TestCase):
         self.assertEqual(rede.canal_de(2484), 14)
         self.assertEqual(rede.canal_de(5280), 56)
         self.assertEqual(rede.canal_de(5700), 140)
-        self.assertEqual(rede.canal_de(5955), 1)   # 6 GHz
+        self.assertEqual(rede.canal_de(5955), 1)  # 6 GHz
 
     def test_classifica(self):
         self.assertEqual(rede.classifica(0, 5), "verde")
@@ -79,17 +79,41 @@ class TestHistorico(unittest.TestCase):
             caminho = Path(d) / "m.csv"
             h = Historico(caminho)
             for rtt in (2.0, 4.0, 6.0):
-                h.grava({"ts": "9999999999", "bssid": "AA", "ssid": "X", "canal": 1, "sinal_dbm": -50,
-                         "rx_mbit": "", "tx_mbit": "", "enviados": 5, "recebidos": 5,
-                         "rtt_med_ms": str(rtt), "rtt_max_ms": ""})
-            h.grava({"ts": "9999999999", "bssid": "AA", "ssid": "X", "canal": 1, "sinal_dbm": -50,
-                     "rx_mbit": "", "tx_mbit": "", "enviados": 5, "recebidos": 0,
-                     "rtt_med_ms": "", "rtt_max_ms": ""})
+                h.grava(
+                    {
+                        "ts": "9999999999",
+                        "bssid": "AA",
+                        "ssid": "X",
+                        "canal": 1,
+                        "sinal_dbm": -50,
+                        "rx_mbit": "",
+                        "tx_mbit": "",
+                        "enviados": 5,
+                        "recebidos": 5,
+                        "rtt_med_ms": str(rtt),
+                        "rtt_max_ms": "",
+                    }
+                )
+            h.grava(
+                {
+                    "ts": "9999999999",
+                    "bssid": "AA",
+                    "ssid": "X",
+                    "canal": 1,
+                    "sinal_dbm": -50,
+                    "rx_mbit": "",
+                    "tx_mbit": "",
+                    "enviados": 5,
+                    "recebidos": 0,
+                    "rtt_med_ms": "",
+                    "rtt_max_ms": "",
+                }
+            )
             r = h.resumo("AA")
             self.assertEqual(r["n"], 4)
             self.assertEqual(r["mediana"], 4.0)
             self.assertAlmostEqual(r["perda"], 25.0)
-            self.assertEqual(r["cor"], "vermelho")   # 25 % de perda
+            self.assertEqual(r["cor"], "vermelho")  # 25 % de perda
             self.assertIsNone(h.resumo("BB"))
             # relê do disco
             self.assertEqual(Historico(caminho).resumo("AA")["n"], 4)

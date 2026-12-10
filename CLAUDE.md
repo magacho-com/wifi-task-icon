@@ -6,6 +6,7 @@ python. Instalado por harness:install 0.3.0 — teto de autonomia:
 
 ## Comandos
 - `PYTHONPATH=src python3 -m pytest -q` — testes (só `rede`, sem GTK)
+- `ruff check .` e `ruff format .` — lint (está no gate de turno) e formato
 - `./install.sh` — instala para o usuário e reinicia o ícone. Dependências GTK
   vêm do `apt` (ver README), não do PyPI
 - `./.harness/gate-size.sh` — tamanho: arquivo acima de 400 linhas não cresce

@@ -49,7 +49,7 @@
   "gates": {
     "boundaries": false,
     "size": true,
-    "lint": null,
+    "lint": "out=$(ruff check --no-cache --output-format concise .) || { printf \"%s\\n\" \"$out\" | sed \"s|^|$PWD/|\"; exit 1; }",
     "typecheck": null
   }
 }

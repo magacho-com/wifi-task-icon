@@ -1,4 +1,5 @@
 """Ícone de bandeja (AppIndicator) e laço de medição."""
+
 import statistics
 import threading
 import time
@@ -8,12 +9,12 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("AyatanaAppIndicator3", "0.1")
-from gi.repository import AyatanaAppIndicator3 as AppIndicator  # noqa: E402
-from gi.repository import GLib, Gtk  # noqa: E402
+from gi.repository import AyatanaAppIndicator3 as AppIndicator
+from gi.repository import GLib, Gtk
 
-from . import rede  # noqa: E402
-from .historico import CSV_PATH, DADOS, Historico, carrega_config, carrega_nomes, salva_nomes  # noqa: E402
-from .icones import gera_icones, icone  # noqa: E402
+from . import rede
+from .historico import CSV_PATH, DADOS, Historico, carrega_config, carrega_nomes, salva_nomes
+from .icones import gera_icones, icone
 
 ICONES = DADOS / "icons"
 BOLA = {"verde": "🟢", "amarelo": "🟡", "vermelho": "🔴", "cinza": "⚪"}
@@ -33,18 +34,19 @@ class App:
         self.hist = Historico(dias=self.cfg["hist_dias"])
         self.dev = rede.interface_wifi()
         self.link = None
-        self.ult = None               # (perda, rtt_med, rtt_max) da última medição
+        self.ult = None  # (perda, rtt_med, rtt_max) da última medição
         self.recentes = deque(maxlen=6)
         self.aps = {}
         self.ciclo = 0
-        self.ultimo_bssid = None      # último AP visto (sobrevive a desconexões)
+        self.ultimo_bssid = None  # último AP visto (sobrevive a desconexões)
         self.perfil = None
         self.travado = None
         self.lock = threading.Lock()
         self.acordar = threading.Event()
 
         self.ind = AppIndicator.Indicator.new(
-            "wifi-task-icon", icone(ICONES, "cinza", 0), AppIndicator.IndicatorCategory.HARDWARE)
+            "wifi-task-icon", icone(ICONES, "cinza", 0), AppIndicator.IndicatorCategory.HARDWARE
+        )
         self.ind.set_status(AppIndicator.IndicatorStatus.ACTIVE)
         self.ind.set_title("Wi-Fi: qualidade por AP")
         self.monta_menu()
@@ -66,7 +68,7 @@ class App:
         while True:
             try:
                 self.mede()
-            except Exception as e:  # nunca derrubar o ícone
+            except Exception as e:  # noqa: BLE001 — nunca derrubar o ícone
                 print("erro na medição:", repr(e), flush=True)
             GLib.idle_add(self.atualiza_ui)
             self.acordar.wait(self.cfg["intervalo"])
@@ -102,13 +104,21 @@ class App:
                 env, rec, med, mx = rede.ping(gw, self.cfg["pings"])
                 ult = (100 * (env - rec) / env, med, mx)
                 self.recentes.append((env, rec, med))
-                self.hist.grava({
-                    "ts": f"{time.time():.0f}", "bssid": link["bssid"], "ssid": link["ssid"],
-                    "canal": link["canal"], "sinal_dbm": link["sinal_dbm"],
-                    "rx_mbit": link["rx_mbit"], "tx_mbit": link["tx_mbit"],
-                    "enviados": env, "recebidos": rec,
-                    "rtt_med_ms": f"{med:.1f}" if med is not None else "",
-                    "rtt_max_ms": f"{mx:.1f}" if mx is not None else ""})
+                self.hist.grava(
+                    {
+                        "ts": f"{time.time():.0f}",
+                        "bssid": link["bssid"],
+                        "ssid": link["ssid"],
+                        "canal": link["canal"],
+                        "sinal_dbm": link["sinal_dbm"],
+                        "rx_mbit": link["rx_mbit"],
+                        "tx_mbit": link["tx_mbit"],
+                        "enviados": env,
+                        "recebidos": rec,
+                        "rtt_med_ms": f"{med:.1f}" if med is not None else "",
+                        "rtt_max_ms": f"{mx:.1f}" if mx is not None else "",
+                    }
+                )
         with self.lock:
             self.aps = aps
             self.ult = ult
@@ -160,15 +170,22 @@ class App:
 
         if link:
             perda, rtt, cor = self.qualidade_agora()
-            self.item(menu, f"Conectado: {self.nome(link['bssid'])}  ·  {link['ssid']}  ·  canal {link['canal']}",
-                      sensivel=False)
-            self.item(menu, f"Sinal {link['sinal_dbm']} dBm  ·  ↓{link['rx_mbit']} ↑{link['tx_mbit']} Mbit/s",
-                      sensivel=False)
+            self.item(
+                menu,
+                f"Conectado: {self.nome(link['bssid'])}  ·  {link['ssid']}  ·  canal {link['canal']}",
+                sensivel=False,
+            )
+            self.item(
+                menu, f"Sinal {link['sinal_dbm']} dBm  ·  ↓{link['rx_mbit']} ↑{link['tx_mbit']} Mbit/s", sensivel=False
+            )
             if perda is not None:
                 ptxt = f"{rtt:.0f} ms" if rtt is not None else "sem resposta"
                 maxtxt = f" (último: máx {ult[2]:.0f} ms)" if ult and ult[2] is not None else ""
-                self.item(menu, f"{BOLA[cor]} Ping gateway (último minuto): {ptxt}, perda {perda:.0f}%{maxtxt}",
-                          sensivel=False)
+                self.item(
+                    menu,
+                    f"{BOLA[cor]} Ping gateway (último minuto): {ptxt}, perda {perda:.0f}%{maxtxt}",
+                    sensivel=False,
+                )
         else:
             self.item(menu, "Sem conexão Wi-Fi", sensivel=False)
         if travado:
@@ -196,16 +213,24 @@ class App:
             else:
                 hist = "⚪ sem histórico"
             visivel = ap["sinal"] is not None
-            self.item(menu, f"{marca}{self.nome(b)}  {canal}  {sinal}  —  {hist}",
-                      (lambda _w, bb=b: self.conecta(bb)) if visivel else None,
-                      sensivel=visivel, dica=b)
+            self.item(
+                menu,
+                f"{marca}{self.nome(b)}  {canal}  {sinal}  —  {hist}",
+                (lambda _w, bb=b: self.conecta(bb)) if visivel else None,
+                sensivel=visivel,
+                dica=b,
+            )
 
         menu.append(Gtk.SeparatorMenuItem())
         self.item(menu, "Atualizar agora (scan)", self.forca_scan)
         if link:
             self.item(menu, "Dar nome ao AP atual…", lambda _w, bb=link["bssid"]: self.nomear(bb))
-        self.item(menu, "Voltar ao roaming automático" + (" (destravar)" if travado else ""),
-                  lambda _w: self.conecta(None), sensivel=bool(travado))
+        self.item(
+            menu,
+            "Voltar ao roaming automático" + (" (destravar)" if travado else ""),
+            lambda _w: self.conecta(None),
+            sensivel=bool(travado),
+        )
         self.item(menu, "Abrir planilha de medições", lambda _w: rede.sh("xdg-open", str(CSV_PATH)))
         self.item(menu, "Sair", lambda _w: Gtk.main_quit())
         menu.show_all()
@@ -234,6 +259,7 @@ class App:
             notifica("Wi-Fi", msg, "network-wireless" if ok else "dialog-error")
             self.recentes.clear()
             self.acordar.set()
+
         threading.Thread(target=run, daemon=True).start()
 
     def nomear(self, bssid):

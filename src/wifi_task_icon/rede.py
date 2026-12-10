@@ -1,11 +1,12 @@
 """Leitura do estado do Wi-Fi (iw, nmcli, ip, ping). Sem dependência de GTK."""
+
 import re
 import subprocess
 
 
 def sh(*cmd, timeout=20):
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
+        return subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=timeout).stdout
     except (subprocess.TimeoutExpired, FileNotFoundError):
         return ""
 
@@ -55,9 +56,13 @@ def parse_iw_link(texto):
     if not m:
         return None
     info = {"bssid": m.group(1).upper()}
-    for chave, rx in (("ssid", r"SSID: (.*)"), ("freq", r"freq: ([\d.]+)"),
-                      ("sinal_dbm", r"signal: (-?\d+)"), ("rx_mbit", r"rx bitrate: ([\d.]+)"),
-                      ("tx_mbit", r"tx bitrate: ([\d.]+)")):
+    for chave, rx in (
+        ("ssid", r"SSID: (.*)"),
+        ("freq", r"freq: ([\d.]+)"),
+        ("sinal_dbm", r"signal: (-?\d+)"),
+        ("rx_mbit", r"rx bitrate: ([\d.]+)"),
+        ("tx_mbit", r"tx bitrate: ([\d.]+)"),
+    ):
         mm = re.search(rx, texto)
         info[chave] = mm.group(1).strip() if mm else ""
     info["canal"] = canal_de(float(info["freq"])) if info["freq"] else 0
@@ -77,8 +82,7 @@ def parse_nmcli_aps(texto, ssids):
         if len(partes) < 4 or partes[1] not in ssids:
             continue
         bssid = partes[0].upper()
-        aps[bssid] = {"bssid": bssid, "ssid": partes[1],
-                      "canal": int(partes[2] or 0), "sinal": int(partes[3] or 0)}
+        aps[bssid] = {"bssid": bssid, "ssid": partes[1], "canal": int(partes[2] or 0), "sinal": int(partes[3] or 0)}
     return aps
 
 
@@ -119,8 +123,20 @@ def ping(alvo, n=5):
 
 
 def lista_aps(dev, ssids, rescan):
-    out = sh("nmcli", "-t", "-f", "BSSID,SSID,CHAN,SIGNAL", "dev", "wifi", "list",
-             "ifname", dev, "--rescan", "yes" if rescan else "no", timeout=40)
+    out = sh(
+        "nmcli",
+        "-t",
+        "-f",
+        "BSSID,SSID,CHAN,SIGNAL",
+        "dev",
+        "wifi",
+        "list",
+        "ifname",
+        dev,
+        "--rescan",
+        "yes" if rescan else "no",
+        timeout=40,
+    )
     return parse_nmcli_aps(out, ssids)
 
 
@@ -148,11 +164,16 @@ def trava_bssid(perfil, bssid):
     no perfil, ele fica preso ao AP pedido até a trava ser removida.
     Retorna (ok, mensagem_de_erro).
     """
-    mod = subprocess.run(["nmcli", "con", "modify", "id", perfil, "802-11-wireless.bssid", bssid or ""],
-                         capture_output=True, text=True, timeout=30)
+    mod = subprocess.run(
+        ["nmcli", "con", "modify", "id", perfil, "802-11-wireless.bssid", bssid or ""],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     if mod.returncode != 0:
         return False, f"não consegui alterar o perfil: {mod.stderr.strip()}"
-    up = subprocess.run(["nmcli", "con", "up", "id", perfil], capture_output=True, text=True, timeout=90)
+    up = subprocess.run(["nmcli", "con", "up", "id", perfil], check=False, capture_output=True, text=True, timeout=90)
     if up.returncode != 0:
         return False, up.stderr.strip()
     return True, ""

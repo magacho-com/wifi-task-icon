@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Wi-Fi Task Icon
-Comment=Mostra o AP Wi-Fi em uso e a qualidade de cada AP da rede
+Comment=Shows the Wi-Fi AP in use and the quality of every AP in the network
 Exec=@BIN@/wifi-task-icon
 Icon=network-wireless
 Terminal=false

@@ -1,16 +1,17 @@
 ---
-description: Revisa o diff contra a branch base antes do PR
+description: Review the diff against the base branch before the PR
 ---
-Rode `git diff $(git merge-base HEAD @{u} 2>/dev/null || echo main)...HEAD` e revise.
+Run `git diff $(git merge-base HEAD @{u} 2>/dev/null || echo main)...HEAD` and review it.
 
-Ordem: (1) corretude e casos de borda, (2) violação de fronteira ou do
-`CLAUDE.md`, (3) testes ausentes, (4) segurança — segredo, injection, authz.
+Order: (1) correctness and edge cases, (2) boundary or `CLAUDE.md` violations,
+(3) missing tests, (4) security — secrets, injection, authz.
 
-O gate de turno já cobriu lint, tipo e fronteira. **Não repita esse trabalho.**
-Diga explicitamente o que você não está revisando por já estar coberto.
+The turn gate already covered lint, size and tests. **Do not repeat that work.**
+Say explicitly what you are not reviewing because it is already covered.
 
-Olhe o que a máquina não vê: blast radius, ordem de migration, o que o rollback
-não desfaz, contrato mudado sem versão.
+Look at what the machine does not see: blast radius, on-disk data format
+changes without migration, what a rollback does not undo, the issue's
+acceptance criterion left unmet.
 
-Saída: achados por severidade (bloqueia / deveria / nit), cada um com
-`arquivo:linha` e a correção sugerida. Não edite nada.
+Output: findings by severity (blocks / should / nit), each with `file:line`
+and the suggested fix. Do not edit anything.

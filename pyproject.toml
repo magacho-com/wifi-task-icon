@@ -1,11 +1,11 @@
 [project]
 name = "wifi-task-icon"
-version = "0.1.0"
-description = "Ícone de bandeja que mostra o AP Wi-Fi em uso e a qualidade de cada AP da rede"
+version = "0.2.0"
+description = "Tray icon that shows the Wi-Fi AP in use and the quality of every AP in the network"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
-# PyGObject e AyatanaAppIndicator3 vêm do sistema (apt), não do PyPI.
+# PyGObject and AyatanaAppIndicator3 come from the system (apt), not from PyPI.
 
 [project.scripts]
 wifi-task-icon = "wifi_task_icon.__main__:main"
@@ -17,5 +17,5 @@ where = ["src"]
 line-length = 120
 
 [tool.ruff.lint]
-# Limite de função (o de arquivo é a catraca de tamanho). Defaults: complexidade 10, 12 ramos, 50 comandos.
+# Function-size limit (the file-size limit is the harness ratchet). Defaults: complexity 10, 12 branches, 50 statements.
 extend-select = ["C901", "PLR0912", "PLR0915"]

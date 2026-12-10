@@ -1,29 +1,29 @@
 ---
-description: Lê a trilha do harness e diz o que ela revela
+description: Read the harness trail and say what it reveals
 ---
-Rode `./.harness/stats.sh` (aceita `--since 7d|30d|all|YYYY-MM-DD`).
+Run `./.harness/stats.sh` (accepts `--since 7d|30d|all|YYYY-MM-DD`).
 
-O script já imprime os números. **Não os repita.** Seu trabalho é a leitura que
-ele não faz — e ela é sobre o que está faltando, não sobre o que apareceu:
+The script already prints the numbers. **Do not repeat them.** Your job is the
+reading it does not do — and it is about what is missing, not what showed up:
 
-1. **Gate que nunca disparou.** Um gate com zero reprovações numa trilha longa
-   ou está protegendo algo que ninguém tenta violar, ou está desligado por
-   engano. Diga qual dos dois, olhando `cobertura` e o estado da catraca.
-2. **Catraca parada.** Baseline que não encolhe há muito tempo é dívida
-   congelada: o gate parou a decadência e ninguém voltou para pagar. Diga
-   quantas entradas são e sugira por onde começar.
-3. **Lacuna de cobertura.** `lint (ausente)` ou `formatter (desligado)` não é
-   rodapé — é verificação que este repositório não tem. Diga o que custaria
-   ligar, e se hoje passaria.
-4. **Anti-loop liberando com frequência.** É o sinal de que algum gate reprova
-   trabalho legítimo, que é o modo de fracasso nº 1: o time desliga em duas
-   semanas.
-5. **Modo de permissão.** Se predominar `bypassPermissions`, o `permissions.allow`
-   do `settings.json` é decoração e a trava de produção depende só do hook.
+1. **A gate that never fired.** A gate with zero failures on a long trail is
+   either protecting something nobody tries to break, or switched off by
+   mistake. Say which, looking at `coverage` and the ratchet state.
+2. **A stalled ratchet.** A baseline that has not shrunk in a long time is
+   frozen debt: the gate stopped the decay and nobody came back to pay it.
+   Say how many entries there are and suggest where to start.
+3. **Coverage gap.** `lint (absent)` or `formatter (off)` is not a footnote —
+   it is verification this repository does not have. Say what it would cost
+   to turn it on, and whether it would pass today.
+4. **Anti-loop releasing often.** It is the sign that some gate fails
+   legitimate work, which is failure mode #1: the team turns it off in two weeks.
+5. **Permission mode.** If `bypassPermissions` predominates, the
+   `permissions.allow` in `settings.json` is decoration and the production
+   guard depends only on the hook.
 
-Distinga **"nunca disparou"** de **"não há dado"**: zero numa trilha de dois dias
-não afirma nada. Se o relatório vier rotulado como reconstruído dos transcripts,
-trate os números como aproximação de histórico, não como medição.
+Tell **"never fired"** apart from **"no data"**: zero on a two-day trail
+asserts nothing. If the report is labelled as rebuilt from transcripts, treat
+the numbers as an approximation of history, not as a measurement.
 
-Saída: no máximo cinco linhas, cada uma com um achado e o que fazer com ele. Se
-não houver achado, diga isso em uma linha. Não edite nada.
+Output: at most five lines, each with a finding and what to do about it. If
+there is no finding, say so in one line. Do not edit anything.

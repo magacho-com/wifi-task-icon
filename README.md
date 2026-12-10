@@ -1,126 +1,133 @@
 # wifi-task-icon
 
-Ícone de bandeja para Linux que mostra **em qual AP (access point) você está conectado** e
-**a qualidade de cada AP da rede**, para descobrir qual deles está com problema.
+Linux tray icon that shows **which access point (AP) you are connected to** and **the quality
+of every AP in the network**, so you can find the one that is misbehaving.
 
-Em redes com vários APs e o mesmo SSID (escritórios, por exemplo), "o Wi-Fi está ruim" quase
-sempre quer dizer "*um* AP está ruim". O ícone mede a latência e a perda até o gateway a cada
-10 s, grava tudo por AP e deixa você travar a conexão em cada um para comparar.
+On networks with several APs sharing one SSID (offices, for example), "the Wi-Fi is bad" almost
+always means "*one* AP is bad". The icon measures latency and packet loss to the gateway every
+10 s, records everything per AP, and lets you lock the connection to each AP to compare them.
 
-## O que ele mostra
+## What it shows
 
-**Na barra:** barras de sinal coloridas pela qualidade, mais o AP atual e o ping, ex.: `11:DD 23ms`.
+**In the panel:** signal bars coloured by quality, plus the current AP and the ping, e.g. `11:DD 23ms`.
 
-| Cor | Critério (ping até o gateway, último minuto) |
+| Colour | Rule (ping to the gateway, last minute) |
 |---|---|
-| 🟢 | perda < 1 % e mediana < 30 ms |
-| 🟡 | perda < 5 % e mediana < 150 ms |
-| 🔴 | pior que isso, ou sem resposta |
+| 🟢 | loss < 1 % and median < 30 ms |
+| 🟡 | loss < 5 % and median < 150 ms |
+| 🔴 | worse than that, or no reply |
 
-**No menu:**
+**In the menu:**
 
-- AP atual: canal, sinal (dBm), taxas de download/upload do link, ping e perda.
-- Todos os APs da rede, ordenados por sinal, com o histórico de quando você esteve em cada um:
-  mediana, p90, % de perda e número de medições.
-- **Clicar num AP trava a conexão nele** (🔒 na barra). *Voltar ao roaming automático* destrava.
-- *Dar nome ao AP atual…* (ex.: "Sala 3", "Copa"): os nomes aparecem no lugar do BSSID.
-- *Abrir planilha de medições*: o CSV com todas as medições.
-- Notificação a cada troca de AP, inclusive as automáticas (roaming).
+- Current AP: channel, signal (dBm), link download/upload rates, ping and loss.
+- Every AP of the network, sorted by signal, with the history of the time you spent on each:
+  median, p90, % loss and number of samples.
+- **Clicking an AP locks the connection to it** (🔒 in the panel). *Back to automatic roaming* unlocks.
+- *Name the current AP…* (e.g. "Room 3", "Kitchen"): names replace the BSSID everywhere.
+- *Open measurements spreadsheet*: the CSV with every measurement.
+- A notification on every AP change, including automatic ones (roaming).
 
-## Requisitos
+## Requirements
 
-- Linux com NetworkManager, `iw` e `ping`.
-- Python 3 do sistema com PyGObject e AyatanaAppIndicator3.
-- No GNOME, a extensão AppIndicator (já vem ativa no Ubuntu). KDE, XFCE, Cinnamon e afins já
-  mostram ícones de bandeja.
+- Linux with NetworkManager, `iw` and `ping`.
+- System Python 3 with PyGObject and AyatanaAppIndicator3.
+- On GNOME, the AppIndicator extension (enabled by default on Ubuntu). KDE, XFCE, Cinnamon and
+  the like show tray icons out of the box.
 
-No Ubuntu/Debian:
+On Ubuntu/Debian:
 
 ```bash
 sudo apt install network-manager iw libnotify-bin python3-gi gir1.2-ayatanaappindicator3-0.1
 ```
 
-## Instalação
+## Installation
 
 ```bash
-git clone <url-do-repositório> wifi-task-icon
+git clone https://github.com/magacho-com/wifi-task-icon.git
 cd wifi-task-icon
 ./install.sh
 ```
 
-Instala só para o seu usuário (sem `sudo`), em `~/.local`, e abre sozinho no login.
-Para remover: `./uninstall.sh` (ou `./uninstall.sh --tudo` para apagar também o histórico).
+Installs for your user only (no `sudo`), under `~/.local`, and starts by itself at login.
+To remove it: `./uninstall.sh` (or `./uninstall.sh --all` to delete the history too).
 
-Para rodar sem instalar:
+To run without installing:
 
 ```bash
 PYTHONPATH=src /usr/bin/python3 -m wifi_task_icon
 ```
 
-## Como mapear os APs
+## Mapping your APs
 
-1. Fique alguns minutos em cada AP: clique nele no menu e use o computador normalmente.
-2. Dê um nome a cada um conforme o lugar (*Dar nome ao AP atual…*).
-3. Compare as cores, o p90 e a perda no menu, ou analise o CSV.
-4. No fim, clique em *Voltar ao roaming automático*. **Enquanto estiver travado, o computador
-   não troca de AP sozinho, mesmo se você mudar de sala.**
+1. Spend a few minutes on each AP: click it in the menu and use the computer normally.
+2. Give each one a name after its location (*Name the current AP…*).
+3. Compare the colours, the p90 and the loss in the menu, or analyse the CSV.
+4. When done, click *Back to automatic roaming*. **While locked, the computer does not switch
+   APs by itself, even if you move to another room.**
 
-## Configuração
+## Configuration
 
-Por padrão ele acompanha a rede em que você estiver conectado. Para fixar um ou mais SSIDs:
+By default it tracks whichever network you are connected to. To pin one or more SSIDs:
 
 ```bash
-wifi-task-icon --ssid Escritorio --ssid Escritorio-5G
-# ou
-WTI_SSIDS=Escritorio,Escritorio-5G wifi-task-icon
+wifi-task-icon --ssid Office --ssid Office-5G
+# or
+WTI_SSIDS=Office,Office-5G wifi-task-icon
 ```
 
-Ou crie `~/.config/wifi-task-icon/config.json` (todas as chaves são opcionais):
+Or create `~/.config/wifi-task-icon/config.json` (every key is optional):
 
 ```json
 {
-  "ssids": ["Escritorio"],
-  "intervalo": 10,
-  "scan_a_cada": 6,
+  "ssids": ["Office"],
+  "interval": 10,
+  "scan_every": 6,
   "pings": 5,
-  "hist_dias": 7
+  "history_days": 7
 }
 ```
 
-| Chave | Padrão | Significado |
+| Key | Default | Meaning |
 |---|---|---|
-| `ssids` | `[]` | SSIDs acompanhados; vazio = a rede atual |
-| `intervalo` | `10` | segundos entre medições |
-| `scan_a_cada` | `6` | ciclos entre scans forçados (6 × 10 s = 1 min). Scans podem causar picos pequenos de latência |
-| `pings` | `5` | pings ao gateway por medição |
-| `hist_dias` | `7` | dias de histórico usados nas estatísticas |
+| `ssids` | `[]` | tracked SSIDs; empty = the current network |
+| `interval` | `10` | seconds between measurements |
+| `scan_every` | `6` | cycles between forced scans (6 × 10 s = 1 min). Scans may cause small latency spikes |
+| `pings` | `5` | gateway pings per measurement |
+| `history_days` | `7` | days of history used in the statistics |
 
-## Arquivos
+## Files
 
-| Caminho | Conteúdo |
+| Path | Contents |
 |---|---|
-| `~/.local/share/wifi-task-icon/medicoes.csv` | uma linha por medição: data, BSSID, SSID, canal, sinal, taxas, pings, RTT médio e máximo |
-| `~/.config/wifi-task-icon/nomes.json` | nomes que você deu aos APs |
-| `~/.config/wifi-task-icon/config.json` | configuração (opcional) |
+| `~/.local/share/wifi-task-icon/measurements.csv` | one row per measurement: time, BSSID, SSID, channel, signal, rates, pings, average and max RTT |
+| `~/.config/wifi-task-icon/names.json` | the names you gave the APs |
+| `~/.config/wifi-task-icon/config.json` | configuration (optional) |
 
-## Como funciona
+**Upgrading from 0.1:** the first run renames `medicoes.csv` → `measurements.csv` (rewriting only
+the header) and `nomes.json` → `names.json`, keeping every row and name. The old config keys
+(`intervalo`, `scan_a_cada`, `hist_dias`) are still accepted.
 
-- `iw dev <if> link`: AP atual, sinal e taxas.
-- `nmcli dev wifi list`: APs visíveis do SSID (com `--rescan yes` a cada `scan_a_cada` ciclos).
-- `ping` até o gateway padrão: latência e perda. O gateway é o primeiro salto, então o número
-  reflete o Wi-Fi e não a internet.
-- **Travar num AP** grava `802-11-wireless.bssid` no perfil do NetworkManager e reconecta. O mais
-  óbvio, `nmcli con up <perfil> ap <BSSID>`, não funciona: o NetworkManager passa só o SSID ao
-  `wpa_supplicant`, que volta para o AP que preferir.
+## How it works
 
-## Desenvolvimento
+- `iw dev <if> link`: current AP, signal and rates.
+- `nmcli dev wifi list`: visible APs of the SSID (with `--rescan yes` every `scan_every` cycles).
+- `ping` to the default gateway: latency and loss. The gateway is the first hop, so the number
+  reflects the Wi-Fi and not the internet.
+- **Locking to an AP** sets `802-11-wireless.bssid` on the NetworkManager profile and reconnects.
+  The obvious `nmcli con up <profile> ap <BSSID>` does not work: NetworkManager passes only the
+  SSID to `wpa_supplicant`, which goes back to whichever AP it prefers.
+
+## Development
 
 ```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m pytest -q
+ruff check . && ruff format --check .
 ```
 
-Os módulos `rede.py` e `historico.py` não dependem de GTK e têm testes; `app.py` é a interface.
+`network.py` and `history.py` have no GTK dependency and are covered by tests; `app.py` is the UI.
 
-## Licença
+Work is tracked in [GitHub issues](https://github.com/magacho-com/wifi-task-icon/issues).
+
+## License
 
 [MIT](LICENSE)

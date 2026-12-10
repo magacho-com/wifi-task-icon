@@ -1,12 +1,13 @@
 ---
-description: Prepara o PR — verifica, resume, entrega
+description: Prepare the change — verify, summarize, deliver
 ---
-1. Rode e exija verde:
-   - `ruff check .` e `ruff format --check .`
+1. Run and require green:
+   - `ruff check .` and `ruff format --check .`
    - `PYTHONPATH=src python3 -m pytest -q`
    - `.harness/gate-size.sh`
-2. `git diff --stat` contra a branch base e confirme que só há arquivos da
-   tarefa. Se tem arquivo fora do escopo, pare e me mostre.
-3. Escreva a descrição do PR: o que muda, por quê, como testar, o que NÃO muda.
+2. `git diff --stat` against the base branch and confirm it only has files of
+   the task. If a file is out of scope, stop and show me.
+3. Write the description: what changes, why, how to test, what does NOT
+   change, and the issue it closes (`Fixes #N`).
 
-Não faça push nem abra o PR sem eu pedir.
+Do not push or open a PR unless I ask.

@@ -1,0 +1,42 @@
+name: Bug report
+description: Something is wrong with the icon, the measurements or the AP lock
+labels: ["bug", "needs triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Lock to an AP from the menu
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `wifi-task-icon --version`
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and desktop
+      placeholder: Ubuntu 24.04, GNOME
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output / logs
+      description: >
+        Terminal output of `wifi-task-icon`, or of `iw dev <if> link` / `nmcli dev wifi list`.
+        Remove anything you do not want public (SSIDs, BSSIDs, names you gave your APs).
+      render: text

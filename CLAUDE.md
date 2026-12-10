@@ -1,41 +1,47 @@
 <!-- harness-generated: 0.3.0 sha=84b53e0a43c75f2d -->
 # wifi-task-icon
 
-python. Instalado por harness:install 0.3.0 — teto de autonomia:
-`autonomo`, dono: Flavio Magacho (`.harness/harness.json`).
+python. Installed by harness:install 0.3.0 — autonomy ceiling:
+`autonomo`, owner: Flavio Magacho (`.harness/harness.json`).
 
-## Comandos
-- `PYTHONPATH=src python3 -m pytest -q` — testes (só `rede`, sem GTK)
-- `ruff check .` e `ruff format .` — lint (inclui limite de função) e formato
-- `./install.sh` — instala para o usuário e reinicia o ícone. Dependências GTK
-  vêm do `apt` (ver README), não do PyPI
-- `./.harness/gate-size.sh` — tamanho: arquivo acima de 400 linhas não cresce
-- `./.harness/gate-size.sh --tighten` — baixa o baseline dos que encolheram
-- `./.harness/stats.sh` — o que o harness barrou, reprovou e congelou
+## Commands
+- `PYTHONPATH=src python3 -m pytest -q` — tests (`network` and `history`, no GTK)
+- `ruff check .` and `ruff format .` — lint (includes function-size limit) and format
+- `./install.sh` — installs for the user and restarts the icon. GTK dependencies
+  come from `apt` (see README), not from PyPI
+- `./.harness/gate-size.sh` — size: a file above 400 lines does not grow
+- `./.harness/gate-size.sh --tighten` — lowers the baseline of files that shrank
+- `./.harness/stats.sh` — what the harness blocked, failed and froze
 
-## Módulos
+## Modules
 
 - `src/wifi_task_icon`
 
-Cada um tem seu `CLAUDE.md`. Leia o do módulo antes de editar dentro dele.
+Each has its own `CLAUDE.md`. Read the module's before editing inside it.
 
-## Nunca
-- Commitar `.env*` ou qualquer credencial
-- Fazer crescer arquivo que já está acima do teto de tamanho. Se a
-  mudança cabe lá, ela cabe num arquivo novo com responsabilidade própria
-- Partir arquivo em `-parte2` para passar no gate: satisfaz o número e
-  piora o código. Parta por responsabilidade ou não parta
+## Work tracking
+- Demands live in GitHub issues (`gh issue list -R magacho-com/wifi-task-icon`).
+  Start from an issue; if there is none, offer to open one before coding
+- Commits reference the issue (`#N`); the one that finishes it uses `Fixes #N`
+- Project language is English: code, UI, docs, commits and issues
 
-## Antes de começar
-Quando a tarefa mexer no que o `install.sh` grava fora do repositório
-(`~/.local`, autostart) ou em `nomes.json`/histórico do usuário, pergunte
-antes de escrever.
-Perguntas em lote, com um default proposto para cada uma. Entregue as
-premissas assumidas e o critério de aceitação por escrito. Tarefa
-pequena e reversível não merece pergunta alguma.
+## Never
+- Commit `.env*` or any credential
+- Grow a file that is already above the size ceiling. If the change fits
+  there, it fits in a new file with its own responsibility
+- Split a file into `-part2` to pass the gate: it satisfies the number and
+  makes the code worse. Split by responsibility or do not split
+- Change the on-disk format (CSV columns, `names.json`, config keys) without
+  a migration that keeps the user's existing data — see `migrate_legacy_files`
 
-## Ao terminar uma tarefa
-Um hook roda os gates (tamanho, lint e, se tocou `.py`, a suíte de
-testes inteira) sobre os arquivos desta sessão. Se reportar erro,
-corrija antes de dizer que terminou — não é opcional, e não é sobre
-trabalho de outra pessoa.
+## Before starting
+When the task touches what `install.sh` writes outside the repository
+(`~/.local`, autostart) or the user's `names.json`/history, ask before
+writing. Ask in a batch, with a proposed default for each question. Deliver
+the assumptions and the acceptance criterion in writing. A small, reversible
+task deserves no question at all.
+
+## When finishing a task
+A hook runs the gates (size, lint and, if `.py` was touched, the whole test
+suite) on the files of this session. If it reports an error, fix it before
+saying you are done — it is not optional, and it is not about someone else's work.

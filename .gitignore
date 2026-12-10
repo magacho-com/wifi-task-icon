@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .vscode/
 .idea/
-# dados locais de medição nunca vão para o repositório
+# local measurement data never goes into the repository
 *.csv
+names.json
 nomes.json

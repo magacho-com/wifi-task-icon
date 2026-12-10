@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+# dados locais de medição nunca vão para o repositório
+*.csv
+nomes.json

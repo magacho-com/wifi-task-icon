@@ -1,0 +1,17 @@
+[project]
+name = "wifi-task-icon"
+version = "0.1.0"
+description = "Ícone de bandeja que mostra o AP Wi-Fi em uso e a qualidade de cada AP da rede"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+# PyGObject e AyatanaAppIndicator3 vêm do sistema (apt), não do PyPI.
+
+[project.scripts]
+wifi-task-icon = "wifi_task_icon.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120

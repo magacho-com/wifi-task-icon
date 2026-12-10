@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi Task Icon
+Comment=Mostra o AP Wi-Fi em uso e a qualidade de cada AP da rede
+Exec=@BIN@/wifi-task-icon
+Icon=network-wireless
+Terminal=false
+Categories=Network;Monitor;
+X-GNOME-Autostart-enabled=true

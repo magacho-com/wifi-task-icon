@@ -15,3 +15,7 @@ where = ["src"]
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.lint]
+# Limite de função (o de arquivo é a catraca de tamanho). Defaults: complexidade 10, 12 ramos, 50 comandos.
+extend-select = ["C901", "PLR0912", "PLR0915"]

@@ -11,7 +11,8 @@
   "size": {
     "ceiling": 400,
     "targets": [
-      "src"
+      "src",
+      "tests"
     ],
     "extensions": [
       "ts",
@@ -50,6 +51,7 @@
     "boundaries": false,
     "size": true,
     "lint": "out=$(ruff check --no-cache --output-format concise .) || { printf \"%s\\n\" \"$out\" | sed \"s|^|$PWD/|\"; exit 1; }",
-    "typecheck": null
+    "typecheck": null,
+    "test": "PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider"
   }
 }

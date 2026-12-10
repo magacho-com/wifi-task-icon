@@ -77,6 +77,14 @@ for g in lint typecheck; do
   }
 done
 
+# 5. Testes (edição local, fora do gerador): a suíte inteira, sem filtro por
+# arquivo — um teste quebrado raramente cita o arquivo editado na saída. Só
+# roda quando a sessão tocou código Python.
+cmd=$(jq -r '.gates.test // empty' "$cfg")
+if [[ -n "$cmd" ]] && grep -q '\.py$' "$scope"; then
+  out=$(cd "$root" && eval "$cmd" 2>&1) || fail test "$(tail -40 <<<"$out")"
+fi
+
 harness_log verify verdict=pass files="$n_arq" ms="$(decorrido)"
 : > "$tries"
 exit 0
